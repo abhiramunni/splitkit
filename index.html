@@ -110,3 +110,61 @@ section{margin:34px 0}
 .person .p-net.owes{color:var(--terra)}
 .person .p-net.even{color:var(--ink2)}
 .person .p-word{font-size:12px;font-weight:700;color:var(--ink2)}
+.add-person{border:1.5px dashed var(--bronze);background:transparent;border-radius:18px;padding:16px;font-weight:700;color:var(--bronze);font-size:15px;min-height:120px}
+.add-person:hover{background:#f7ecd4}
+/* balance bars */
+.bal-row{display:grid;grid-template-columns:150px 1fr 130px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px dashed #efe3c8;font-size:14px}
+.bal-row:last-child{border-bottom:none}
+.bal-row .b-name{font-weight:700}
+.bal-row .b-name span{display:block;font-size:12px;color:var(--ink2);font-weight:500}
+.bal-track{position:relative;height:16px;background:#f3e8d5;border-radius:99px;overflow:hidden}
+.bal-track .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#d9c6a4}
+.bal-fill{position:absolute;top:0;bottom:0;border-radius:99px}
+.bal-fill.pos{left:50%;background:linear-gradient(90deg,var(--gold),var(--bronze))}
+.bal-fill.neg{right:50%;background:linear-gradient(90deg,var(--terra),#d97a4a)}
+.bal-val{text-align:right;font-weight:700}
+.bal-val.pos{color:var(--bronze)}
+.bal-val.neg{color:var(--terra)}
+/* settle-up transfer cards */
+.transfer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.transfer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.transfer .t-route{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.transfer .t-route .mini-av{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:900;color:#fff;font-size:15px;flex:none}
+.transfer .t-route .arrow{color:var(--terra);font-size:20px}
+.transfer .t-amt{font-family:Fraunces,serif;font-size:30px;font-weight:900;margin:10px 0 4px}
+.transfer .t-note{font-size:13px;color:var(--ink2)}
+.transfer .t-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.settled-list{margin-top:16px}
+.settled-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f0dd;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:14px}
+.settled-row .s-undo{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:12px}
+.all-set{background:#eef3e4;border:1px solid #c9d8b4;border-radius:18px;padding:22px;text-align:center}
+.all-set h3{font-size:22px}
+.all-set p{color:var(--ink2);font-size:14px;margin-top:4px}
+/* expense ledger */
+.ledger-day{font-family:Fraunces,serif;font-size:19px;font-weight:700;margin:18px 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ledger-day span{font-family:Inter,sans-serif;font-size:14px;color:var(--ink2);font-weight:600}
+.exp-list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.exp-row{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid #f0e6d2}
+.exp-row:last-child{border-bottom:none}
+.exp-cat{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f7ecd4}
+.exp-cat svg{width:24px;height:24px}
+.exp-main{flex:1;min-width:0}
+.exp-main .e-title{font-weight:700;font-size:15px}
+.exp-main .e-sub{font-size:13px;color:var(--ink2)}
+.exp-amt{text-align:right;flex:none}
+.exp-amt b{font-family:Fraunces,serif;font-size:19px;display:block}
+.exp-amt .e-each{font-size:12px;color:var(--ink2)}
+.exp-btns{display:flex;gap:4px;margin-top:6px}
+.exp-btns button{border:none;background:none;color:#b9a684;font-size:12px;font-weight:700;padding:2px 6px}
+.exp-btns button:hover{color:var(--terra)}
+.add-exp{margin-top:14px}
+.cat-total{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cat-total .pill{cursor:default}
+/* guides */
+.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer}
+.guide h3{font-size:18px;margin:8px 0 4px}
+.guide p{font-size:14px;color:var(--ink2)}
+.guide .g-body{display:none;margin-top:10px;font-size:14px;color:var(--ink)}
+.guide .g-body p{color:var(--ink);margin-bottom:8px}
+.guide.open .g-body{display:block}
