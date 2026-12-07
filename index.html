@@ -641,3 +641,74 @@ function renderBalances(){
   Object.keys(b).forEach(function(id){ maxNet = Math.max(maxNet, Math.abs(b[id].net)); });
   var html = state.people.map(function(p){
     var net = b[p.id].net;
+    var pctW = maxNet ? Math.round(Math.abs(net) / maxNet * 50) : 0;
+    var cls = net > 0 ? "pos" : net < 0 ? "neg" : "";
+    var fill = net > 0
+      ? '<div class="bal-fill pos" style="width:' + pctW + '%"></div>'
+      : net < 0
+        ? '<div class="bal-fill neg" style="width:' + pctW + '%"></div>'
+        : "";
+    var words = net > 0 ? "is owed " + inr(net) : net < 0 ? "owes " + inr(-net) : "settled - owes nothing";
+    return '<div class="bal-row">' +
+      '<div class="b-name">' + esc(p.name) + '<span>Paid ' + inr(b[p.id].paid) + ' &middot; share ' + inr(b[p.id].share) + '</span></div>' +
+      '<div class="bal-track"><div class="zero"></div>' + fill + '</div>' +
+      '<div class="bal-val ' + cls + '">' + esc(words) + '</div></div>';
+  }).join("");
+  $("#balanceBars").innerHTML = html;
+}
+function transferCard(t, idx){
+  var from = personById(t.from), to = personById(t.to);
+  var link = upiLink(t.to, t.amt);
+  var payBtn = link
+    ? '<a class="btn small" href="' + esc(link) + '">Pay via UPI</a>'
+    : '<button class="btn gold small" type="button" data-copy-pay="' + idx + '">Copy payment details</button>';
+  return '<div class="transfer">' +
+    '<div class="t-route">' +
+      '<span class="mini-av" style="background:' + avatarColor(t.from) + '">' + esc(initials(from ? from.name : "?")) + '</span>' +
+      '<span>' + esc(personName(t.from)) + '</span><span class="arrow">&rarr;</span>' +
+      '<span class="mini-av" style="background:' + avatarColor(t.to) + '">' + esc(initials(to ? to.name : "?")) + '</span>' +
+      '<span>' + esc(personName(t.to)) + '</span>' +
+    '</div>' +
+    '<div class="t-amt">' + inr(t.amt) + '</div>' +
+    '<div class="t-note">' + (link ? "Opens your UPI app with " + esc(personName(t.to)) + " and the amount filled in." : esc(personName(t.to)) + " has no UPI ID saved yet - tap their name above to add it, or copy the details.") + '</div>' +
+    '<div class="t-actions">' + payBtn +
+      '<button class="btn ghost small" type="button" data-settle="' + idx + '">Mark settled</button></div>' +
+  '</div>';
+}
+function renderSettle(){
+  var transfers = computeTransfers(effectiveBalances());
+  if(!transfers.length){
+    $("#transferGrid").innerHTML = '<div class="all-set" style="grid-column:1/-1"><h3>Everyone is settled.</h3><p>No one owes anyone anything. Add an expense and the settle-up list comes back.</p></div>';
+  } else {
+    $("#transferGrid").innerHTML = transfers.map(transferCard).join("");
+    $all("[data-settle]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var t = computeTransfers(effectiveBalances())[+btn.getAttribute("data-settle")];
+        if(!t) return;
+        state.settled.push({id:uid("st"), from:t.from, to:t.to, amt:t.amt, date:todayStr(), sample:false});
+        save(); renderAll();
+        toast(personName(t.from) + " paid " + personName(t.to) + " " + inr(t.amt) + " - settled");
+      });
+    });
+    $all("[data-copy-pay]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var t = computeTransfers(effectiveBalances())[+btn.getAttribute("data-copy-pay")];
+        if(!t) return;
+        var text = "Pay " + inr(t.amt) + " to " + personName(t.to) + " (" + state.trip.name + " - SplitKit)";
+        copyText(text, "Payment details copied");
+      });
+    });
+  }
+  if(state.settled.length){
+    var rows = state.settled.slice().reverse().map(function(s){
+      return '<div class="settled-row"><span><b>' + esc(personName(s.from)) + '</b> paid <b>' + esc(personName(s.to)) + '</b> <b>' + inr(s.amt) + '</b> <span class="muted">&middot; ' + esc(s.date) + '</span></span><button class="s-undo" type="button" data-undo-settled="' + s.id + '">Undo</button></div>';
+    }).join("");
+    $("#settledList").innerHTML = '<h3 class="serif" style="font-size:20px">Settled so far</h3>' + rows;
+    $all("[data-undo-settled]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-undo-settled");
+        state.settled = state.settled.filter(function(s){ return s.id !== id; });
+        save(); renderAll(); toast("Settlement undone - back in the open list");
+      });
+    });
+  } else {
