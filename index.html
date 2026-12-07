@@ -571,3 +571,73 @@ function upiLink(toId, amt){
 }
 var lastCopyText = "";
 
+/* ================= render ================= */
+function countdownParts(){
+  var parts = state.trip.start.split("-");
+  var target = new Date(+parts[0], +parts[1]-1, +parts[2], 6, 0, 0);
+  var diff = target - new Date();
+  if(diff <= 0) return {days:0, hours:0, past:true};
+  return {days:Math.floor(diff / 86400000), hours:Math.floor(diff % 86400000 / 3600000), past:false};
+}
+function renderTrip(){
+  var cd = countdownParts();
+  var total = totalSpent();
+  var share = fairShare();
+  var transfers = computeTransfers(effectiveBalances());
+  $("#tripCard").innerHTML =
+    '<div class="trip-main">' +
+      '<h2>' + esc(state.trip.name) + '</h2>' +
+      '<div class="trip-meta">' + esc(fmtDate(state.trip.start)) + ' to ' + esc(fmtDate(state.trip.end)) + ' &middot; ' + state.people.length + ' people &middot; ' + esc(state.trip.note) + '</div>' +
+    '</div>' +
+    '<div class="cd" aria-label="Countdown to the trip">' +
+      '<div><b>' + cd.days + '</b><span>days</span></div>' +
+      '<div><b>' + cd.hours + '</b><span>hours</span></div>' +
+      '<div><b>' + transfers.length + '</b><span>payments</span></div>' +
+    '</div>' +
+    '<div class="trip-money">' +
+      '<div class="tm"><b>' + inr(total) + '</b><span>total spent</span></div>' +
+      '<div class="tm"><b>' + inr(share) + '</b><span>fair share each</span></div>' +
+    '</div>' +
+    '<button class="btn ghost small" id="editTripBtn" type="button">Edit trip</button>';
+  $("#editTripBtn").addEventListener("click", openTripDlg);
+}
+function renderStats(){
+  var total = totalSpent();
+  var transfers = computeTransfers(effectiveBalances());
+  var netSum = state.people.length ? total : 0;
+  $("#stats").innerHTML =
+    '<div class="stat"><b>' + inr(total) + '</b><span>total spent</span><div class="sub">' + state.expenses.length + ' expenses logged</div></div>' +
+    '<div class="stat"><b>' + inr(fairShare()) + '</b><span>fair share each</span><div class="sub">Total ' + inr(netSum) + ' across ' + state.people.length + ' people</div></div>' +
+    '<div class="stat"><b>' + transfers.length + '</b><span>open transfers</span><div class="sub">The fewest payments to settle</div></div>' +
+    '<div class="stat"><b>' + state.settled.length + '</b><span>transfers settled</span><div class="sub">' + inr(state.settled.reduce(function(a,s){ return a + s.amt; }, 0)) + ' already paid back</div></div>';
+}
+function renderPeople(){
+  var b = computeBalances();
+  var html = state.people.map(function(p){
+    var net = b[p.id] ? b[p.id].net : 0;
+    var cls = net > 0 ? "owed" : net < 0 ? "owes" : "even";
+    var word = net > 0 ? "is owed" : net < 0 ? "owes" : "all settled";
+    return '<div class="person" data-person="' + p.id + '" tabindex="0" role="button" aria-label="Edit ' + esc(p.name) + '">' +
+      '<div class="avatar" style="background:' + avatarColor(p.id) + '">' + esc(initials(p.name)) + '</div>' +
+      '<h3>' + esc(p.name) + (p.you ? ' <span class="pill gold">You</span>' : '') + '</h3>' +
+      '<div class="p-paid">Paid ' + inr(b[p.id].paid) + ' &middot; share ' + inr(b[p.id].share) + '</div>' +
+      '<div class="p-net ' + cls + '">' + (net > 0 ? "+" : "") + inr(net) + '</div>' +
+      '<div class="p-word">' + word + '</div>' +
+      (p.upi ? '<div class="small muted" style="margin-top:4px">UPI saved</div>' : '<div class="small" style="margin-top:4px;color:var(--bronze);font-weight:700">Add UPI ID</div>') +
+    '</div>';
+  }).join("");
+  html += '<button class="add-person" id="addPersonBtn" type="button">+ Add a person</button>';
+  $("#peopleStrip").innerHTML = html;
+  $all("[data-person]").forEach(function(card){
+    function open(){ openPersonDlg(card.getAttribute("data-person")); }
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+  });
+  $("#addPersonBtn").addEventListener("click", function(){ openPersonDlg(null); });
+}
+function renderBalances(){
+  var b = effectiveBalances();
+  var maxNet = 0;
+  Object.keys(b).forEach(function(id){ maxNet = Math.max(maxNet, Math.abs(b[id].net)); });
+  var html = state.people.map(function(p){
+    var net = b[p.id].net;
