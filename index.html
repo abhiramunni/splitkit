@@ -308,3 +308,107 @@ dialog::backdrop{background:rgba(43,29,18,.5)}
     <p style="margin-top:6px">Everything you enter stays on this device, in your browser. No account, no uploads. The Ooty trip is sample data — remove it and start your own trip in seconds. UPI links open your own UPI app; SplitKit never sees or moves any money.</p>
     <div class="foot-actions">
       <button class="btn ghost small" id="samplesBtn" type="button">Remove sample trip</button>
+      <button class="btn ghost small" id="eraseBtn" type="button">Erase everything</button>
+      <button class="btn ghost small" id="tourBtn" type="button">Replay the tour</button>
+    </div>
+    <p class="small">SplitKit · A single-file app. Made for group trips.</p>
+  </div>
+</footer>
+
+<dialog id="expDlg">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h3 id="expDlgTitle">Add an expense</h3>
+      <label for="fExpTitle">What was it?</label>
+      <input id="fExpTitle" type="text" maxlength="80" placeholder="e.g. Lunch at a highway dhaba">
+      <div class="row2">
+        <div>
+          <label for="fExpAmt">Amount (₹)</label>
+          <input id="fExpAmt" type="number" min="1" step="1" placeholder="e.g. 1200">
+        </div>
+        <div>
+          <label for="fExpDate">Date</label>
+          <input id="fExpDate" type="date">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="fExpPaidBy">Paid by</label>
+          <select id="fExpPaidBy"></select>
+        </div>
+        <div>
+          <label for="fExpCat">Category</label>
+          <select id="fExpCat"></select>
+        </div>
+      </div>
+      <label>How is it split?</label>
+      <div class="mode-row">
+        <button type="button" id="modeEqual" class="on">Split equally</button>
+        <button type="button" id="modeCustom">Custom shares</button>
+      </div>
+      <label>Split among</label>
+      <div class="split-choices" id="splitChoices"></div>
+      <div id="customShares" style="display:none">
+        <label>Custom shares (₹ per person — must add up to the amount)</label>
+        <div id="shareInputs"></div>
+        <div class="valid-msg" id="shareMsg"></div>
+      </div>
+      <div class="valid-msg" id="expErr"></div>
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn" id="saveExpBtn" value="save" type="submit">Save expense</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="personDlg">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h3 id="personDlgTitle">Add a person</h3>
+      <label for="fPersonName">Name</label>
+      <input id="fPersonName" type="text" maxlength="40" placeholder="e.g. Priya">
+      <label for="fPersonUpi">UPI ID (optional)</label>
+      <input id="fPersonUpi" type="text" maxlength="80" placeholder="e.g. priya@okhdfcbank">
+      <p class="small muted" style="margin-top:8px">The UPI ID is only used to build the Pay button on transfer cards. It never leaves this device.</p>
+      <div class="valid-msg" id="personErr"></div>
+      <div class="dlg-actions">
+        <button class="btn ghost small" id="removePersonBtn" value="remove" type="button" style="margin-right:auto;color:var(--terra);border-color:#e5b8a8">Remove person</button>
+        <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn" id="savePersonBtn" value="save" type="submit">Save person</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tripDlg">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h3>Edit your trip</h3>
+      <label for="fTripName">Trip name</label>
+      <input id="fTripName" type="text" maxlength="60">
+      <div class="row2">
+        <div>
+          <label for="fTripStart">Start date</label>
+          <input id="fTripStart" type="date">
+        </div>
+        <div>
+          <label for="fTripEnd">End date</label>
+          <input id="fTripEnd" type="date">
+        </div>
+      </div>
+      <label for="fTripNote">Note</label>
+      <input id="fTripNote" type="text" maxlength="100" placeholder="e.g. Kovoor to Ooty, 5 friends, one i10">
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" type="submit">Cancel</button>
+        <button class="btn" id="saveTripBtn" value="save" type="submit">Save trip</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<noscript><p style="padding:20px;text-align:center">SplitKit needs JavaScript to split your expenses. Please enable it.</p></noscript>
+<script>
+"use strict";
+/* ================= data ================= */
