@@ -464,3 +464,110 @@ function $(s){ return document.querySelector(s); }
 function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function esc(s){
   return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+  });
+}
+function inr(n){ return "₹" + Number(n).toLocaleString("en-IN"); }
+function personById(id){ return state.people.filter(function(p){ return p.id === id; })[0] || null; }
+function personName(id){ var p = personById(id); return p ? p.name : "Someone"; }
+function avatarColor(id){
+  var i = state.people.findIndex(function(p){ return p.id === id; });
+  return AVATAR_COLORS[(i < 0 ? 0 : i) % AVATAR_COLORS.length];
+}
+function initials(name){
+  var parts = String(name || "?").trim().split(/\s+/);
+  var s = parts.map(function(w){ return w.charAt(0); }).join("").slice(0,2).toUpperCase();
+  return s || "?";
+}
+function fmtDate(dateStr){
+  var parts = dateStr.split("-");
+  var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*1000); }
+
+/* ================= money maths ================= */
+/* Equal split: each share is rounded to the nearest rupee; the leftover
+   rupees (amount minus rounded shares) go to the payer's share (or to the
+   first person in the split if the payer is not in it). Shares always add
+   up exactly to the expense amount. */
+function expenseShares(exp){
+  var out = {};
+  var n = exp.split.length;
+  if(!n) return out;
+  if(exp.shares){
+    exp.split.forEach(function(id){ out[id] = exp.shares[id] || 0; });
+    return out;
+  }
+  var base = Math.round(exp.amt / n);
+  exp.split.forEach(function(id){ out[id] = base; });
+  var adjustId = exp.split.indexOf(exp.paidBy) !== -1 ? exp.paidBy : exp.split[0];
+  out[adjustId] += exp.amt - base * n;
+  return out;
+}
+function totalSpent(){
+  return state.expenses.reduce(function(a,e){ return a + e.amt; }, 0);
+}
+function fairShare(){
+  return state.people.length ? Math.round(totalSpent() / state.people.length) : 0;
+}
+/* net = paid minus share. Positive = the group owes them. Negative = they owe. */
+function computeBalances(){
+  var paid = {}, share = {};
+  state.people.forEach(function(p){ paid[p.id] = 0; share[p.id] = 0; });
+  state.expenses.forEach(function(e){
+    if(e.paidBy in paid) paid[e.paidBy] += e.amt;
+    var sh = expenseShares(e);
+    Object.keys(sh).forEach(function(id){ if(id in share) share[id] += sh[id]; });
+  });
+  var out = {};
+  state.people.forEach(function(p){
+    out[p.id] = {paid: paid[p.id], share: share[p.id], net: paid[p.id] - share[p.id]};
+  });
+  return out;
+}
+/* Apply settled transfers on top of the raw balances: a settled payment
+   raises the payer's net and lowers the receiver's net by the same amount. */
+function effectiveBalances(){
+  var b = computeBalances();
+  state.settled.forEach(function(s){
+    if(b[s.from]) b[s.from].net += s.amt;
+    if(b[s.to]) b[s.to].net -= s.amt;
+  });
+  return b;
+}
+/* Greedy minimal transfers: biggest debtor pays biggest creditor, repeat. */
+function computeTransfers(balances){
+  var debtors = [], creditors = [];
+  Object.keys(balances).forEach(function(id){
+    var net = balances[id].net;
+    if(net < 0) debtors.push({id:id, amt:-net});
+    else if(net > 0) creditors.push({id:id, amt:net});
+  });
+  debtors.sort(function(a,b){ return b.amt - a.amt; });
+  creditors.sort(function(a,b){ return b.amt - a.amt; });
+  var out = [];
+  var i = 0, j = 0;
+  while(i < debtors.length && j < creditors.length){
+    var d = debtors[i], c = creditors[j];
+    var amt = Math.min(d.amt, c.amt);
+    if(amt > 0) out.push({from:d.id, to:c.id, amt:amt});
+    d.amt -= amt; c.amt -= amt;
+    if(d.amt === 0) i++;
+    if(c.amt === 0) j++;
+  }
+  return out;
+}
+function upiLink(toId, amt){
+  var p = personById(toId);
+  if(!p || !p.upi) return "";
+  return "upi://pay?pa=" + encodeURIComponent(p.upi) + "&pn=" + encodeURIComponent(p.name) + "&am=" + amt + "&cu=INR";
+}
+var lastCopyText = "";
+
