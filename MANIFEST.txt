@@ -1,0 +1,7 @@
+SplitKit — Who Owes Whom, Settled in Seconds
+Assembled index.html: 1551250 bytes (photos embedded as base64)
+Published index-publish.html: 61995 bytes, 1114 lines (photos as repo-root splitkit-hero.webp / splitkit-flatlay.webp)
+Photos: assets/splitkit-hero.webp 535436 bytes; assets/splitkit-flatlay.webp 581498 bytes
+Publish chunks: pubchunks/p01-p15 (reassembly verified byte-identical with cmp)
+QA: 126/126 jsdom assertions, node --check OK on both scripts, zero uncaught JS errors
+Repo: abhiramunni/splitkit — https://abhiramunni.github.io/splitkit/
