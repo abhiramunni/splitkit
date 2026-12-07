@@ -233,3 +233,78 @@ dialog::backdrop{background:rgba(43,29,18,.5)}
     <p id="coachText">Log who paid for what. SplitKit works out the fair share for everyone — no mental maths on the last night.</p>
     <div class="coach-dots"><i class="on"></i><i></i><i></i></div>
     <div class="coach-actions">
+      <button class="btn ghost" id="coachSkip" type="button">Skip tour</button>
+      <button class="btn" id="coachNext" type="button">Next</button>
+    </div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="56" y="18" width="8" height="66" rx="3" fill="#d9a441"/><path d="M24 26 h72" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><path d="M24 28 L12 58 h24 Z" fill="#e8a33d"/><path d="M96 28 L84 58 h24 Z" fill="#e8a33d"/><path d="M52 84 h16" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/><path d="M40 92 h40" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/></svg>
+      SplitKit
+    </div>
+    <div class="spacer"></div>
+    <span class="top-date" id="topDate"></span>
+    <button class="icon-btn" id="copyBtn" type="button">Copy settlement summary</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <img src="splitkit-hero.webp" alt="Five friends at a cafe table splitting a bill, with receipts, a phone and coffee in warm evening light" onerror="this.style.display='none'">
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <h1>Five friends. One bill.<br>No awkward maths.</h1>
+      <p>Log each expense as it happens. SplitKit tells you exactly who pays whom — and the fewest transfers to settle it all.</p>
+    </div>
+  </section>
+
+  <div class="trip-card" id="tripCard"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <section id="peopleSec">
+    <div class="sec-head"><h2>The group</h2><p>Tap a person to edit their name or add their UPI ID. The UPI ID is what makes the Pay button work.</p></div>
+    <div class="helper">A positive number means the group owes that person. A negative number means they still owe the group. Zero means settled.</div>
+    <div class="people-strip" id="peopleStrip"></div>
+  </section>
+
+  <section id="balancesSec">
+    <div class="sec-head"><h2>Who is owed, who owes</h2><p>Gold bars mean the group owes them. Rust bars mean they owe the group. The bar length shows how much.</p></div>
+    <div id="balanceBars"></div>
+  </section>
+
+  <section id="settleSec">
+    <div class="sec-head"><h2>Settle up — the fewest transfers</h2><p>SplitKit matches the biggest debt with the biggest credit, so five people settle in four payments, not ten.</p></div>
+    <div class="helper">What this means: instead of everyone paying everyone, each person makes one or two payments and the whole trip is settled.</div>
+    <div class="transfer-grid" id="transferGrid"></div>
+    <div class="settled-list" id="settledList"></div>
+  </section>
+
+  <section id="ledgerSec">
+    <div class="sec-head"><h2>The expense ledger</h2><p>Every rupee, grouped by day. Tap Edit on any line to fix a mistake.</p></div>
+    <div class="helper">Add an expense the moment someone pays — a photo of the bill helps later, but the numbers here are the record.</div>
+    <div id="ledger"></div>
+    <button class="btn gold add-exp" id="addExpBtn" type="button">+ Add an expense</button>
+    <div class="cat-total" id="catTotals"></div>
+  </section>
+
+  <section id="guidesSec">
+    <div class="sec-head"><h2>Plain-words guides</h2><p>Tap a card to read it. No jargon, no fine print.</p></div>
+    <div class="guide-grid" id="guideGrid"></div>
+  </section>
+
+  <div class="band">
+    <img src="splitkit-flatlay.webp" alt="Travel receipts, a wallet with rupee notes, a phone showing a completed payment, car keys and a notebook on warm linen" onerror="this.style.display='none'">
+    <p>Settle before the trip ends. Friendships outlast bills.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b class="serif" style="font-size:18px">SplitKit</b>
+    <p style="margin-top:6px">Everything you enter stays on this device, in your browser. No account, no uploads. The Ooty trip is sample data — remove it and start your own trip in seconds. UPI links open your own UPI app; SplitKit never sees or moves any money.</p>
+    <div class="foot-actions">
+      <button class="btn ghost small" id="samplesBtn" type="button">Remove sample trip</button>
