@@ -412,3 +412,55 @@ dialog::backdrop{background:rgba(43,29,18,.5)}
 <script>
 "use strict";
 /* ================= data ================= */
+var KEY = "splitkit-v1";
+var CATS = ["Fuel","Stay","Food","Tickets","Tolls & parking","Shopping","Other"];
+var AVATAR_COLORS = ["#b07a3f","#c05b2e","#d9a441","#8a6d1f","#7a4a1e","#a85c33","#6b4d1c"];
+var GUIDES = [
+  {t:"How equal splitting works", b:"Add up everything the group spent, then divide by the number of people. That is the fair share. Anyone who paid more than their share is owed money; anyone who paid less still owes. Example: the group spent Rs.17,250 across 5 people, so each fair share is Rs.3,450. Vivek paid Rs.8,000, so the group owes him Rs.4,550."},
+  {t:"Custom shares - when equal is not fair", b:"Sometimes one person eats less, skips the tickets, or only joins for one day. Then use Custom shares when you add the expense: type the rupee amount each person owes for that bill. The shares must add up to the bill total - SplitKit checks this before it saves. Everything else (balances, settle-up) works exactly the same."},
+  {t:"Settling with UPI", b:"Add each person's UPI ID by tapping their name. Then every transfer card gets a Pay via UPI button that opens your UPI app with the right person and the exact amount filled in. SplitKit never moves money itself - the payment happens in your UPI app, and you tap Mark settled here once it is done."},
+  {t:"What if someone paid for only some people?", b:"When you add an expense, untick the people who are not part of it. The bill is then split only among the ticked people. Example: if only three of you went for the boat ride, untick the other two and the Rs.900 ticket splits three ways, Rs.300 each."},
+  {t:"Rounding to whole rupees", b:"SplitKit works in whole rupees, so a bill that does not divide evenly has to round somewhere. Each person's share is rounded to the nearest rupee, and any leftover rupees (never more than a few) go to the person who paid the bill. The shares always add up exactly to the bill - nothing is lost or invented."},
+  {t:"Settle before the trip ends", b:"Do it on the last evening, while everyone is still together. Open the Settle up section, pay each transfer by UPI, and tap Mark settled as you go. If someone cannot pay today, their transfer stays open in the list - the app remembers it, so nobody has to chase anyone on WhatsApp later."}
+];
+var ALL5 = ["p1","p2","p3","p4","p5"];
+function seedState(){
+  return {
+    samples:true,
+    trip:{name:"Ooty Trip", start:"2026-12-19", end:"2026-12-20", note:"Kovoor to Ooty, 5 friends, one i10"},
+    people:[
+      {id:"p1", name:"Abhi", upi:"", you:true, sample:true},
+      {id:"p2", name:"Arun", upi:"", sample:true},
+      {id:"p3", name:"Vivek", upi:"", sample:true},
+      {id:"p4", name:"Sanjay", upi:"", sample:true},
+      {id:"p5", name:"Deepak", upi:"", sample:true}
+    ],
+    expenses:[
+      {id:"e1", title:"Petrol - Kovoor to Ooty", amt:2350, paidBy:"p1", split:ALL5.slice(), shares:null, cat:"Fuel", date:"2026-12-19", sample:true},
+      {id:"e2", title:"Happy Stay - one night, 2 rooms", amt:4000, paidBy:"p2", split:ALL5.slice(), shares:null, cat:"Stay", date:"2026-12-19", sample:true},
+      {id:"e3", title:"Food - lunch, tea & dinner", amt:8000, paidBy:"p3", split:ALL5.slice(), shares:null, cat:"Food", date:"2026-12-19", sample:true},
+      {id:"e4", title:"Tolls & parking", amt:400, paidBy:"p4", split:ALL5.slice(), shares:null, cat:"Tolls & parking", date:"2026-12-20", sample:true},
+      {id:"e5", title:"Ooty sights - entry tickets", amt:2500, paidBy:"p5", split:ALL5.slice(), shares:null, cat:"Tickets", date:"2026-12-20", sample:true}
+    ],
+    settled:[]
+  };
+}
+/* ================= state ================= */
+var state;
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.trip && s.people && s.expenses) return s; }
+  }catch(e){}
+  return seedState();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+state = load();
+save();
+var toastTimer = null;
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
