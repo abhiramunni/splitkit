@@ -936,3 +936,101 @@ function saveExpense(){
   var cat = $("#fExpCat").value;
   var split = splitCheckedIds();
   var err = $("#expErr");
+  if(!title){ err.textContent = "Give the expense a name first."; return false; }
+  if(!amt || amt <= 0){ err.textContent = "Enter an amount above zero."; return false; }
+  if(!date){ err.textContent = "Pick a date."; return false; }
+  if(!split.length){ err.textContent = "Tick at least one person to split among."; return false; }
+  var shares = null;
+  if(expMode === "custom"){
+    if(!validateShares()){ err.textContent = "Fix the custom shares first - they must add up to the bill."; return false; }
+    shares = {};
+    $all("[data-share-person]").forEach(function(inp){
+      shares[inp.getAttribute("data-share-person")] = parseInt(inp.value, 10) || 0;
+    });
+  }
+  err.textContent = "";
+  if(editingExpId){
+    var e = state.expenses.filter(function(x){ return x.id === editingExpId; })[0];
+    if(e){ e.title = title; e.amt = amt; e.date = date; e.paidBy = paidBy; e.cat = cat; e.split = split; e.shares = shares; }
+    toast("Expense updated");
+  } else {
+    state.expenses.push({id:uid("e"), title:title, amt:amt, date:date, paidBy:paidBy, cat:cat, split:split, shares:shares, sample:false});
+    toast("Expense added: " + title + " " + inr(amt));
+  }
+  save(); renderAll();
+  return true;
+}
+
+/* ---------- person dialog ---------- */
+var editingPersonId = null;
+function openPersonDlg(id){
+  editingPersonId = id;
+  var p = id ? personById(id) : null;
+  $("#personDlgTitle").textContent = p ? "Edit " + p.name : "Add a person";
+  $("#fPersonName").value = p ? p.name : "";
+  $("#fPersonUpi").value = p ? p.upi : "";
+  $("#personErr").textContent = "";
+  $("#removePersonBtn").style.display = p ? "" : "none";
+  var d = $("#personDlg");
+  try{ if(typeof d.showModal === "function") d.showModal(); }catch(err){}
+}
+function savePerson(){
+  var name = $("#fPersonName").value.trim();
+  var upi = $("#fPersonUpi").value.trim();
+  var err = $("#personErr");
+  if(!name){ err.textContent = "Give the person a name first."; return false; }
+  if(upi && upi.indexOf("@") === -1){ err.textContent = "That UPI ID looks incomplete - it usually looks like name@okhdfcbank."; return false; }
+  err.textContent = "";
+  if(editingPersonId){
+    var p = personById(editingPersonId);
+    if(p){ p.name = name; p.upi = upi; }
+    toast("Saved: " + name);
+  } else {
+    state.people.push({id:uid("p"), name:name, upi:upi, you:false, sample:false});
+    toast("Added: " + name);
+  }
+  save(); renderAll();
+  return true;
+}
+function removePerson(){
+  var p = personById(editingPersonId);
+  if(!p) return;
+  var used = state.expenses.some(function(e){
+    return e.paidBy === p.id || e.split.indexOf(p.id) !== -1;
+  });
+  if(used){
+    $("#personErr").textContent = p.name + " is on some expenses. Delete or reassign those expenses first.";
+    return;
+  }
+  state.people = state.people.filter(function(x){ return x.id !== p.id; });
+  state.settled = state.settled.filter(function(s){ return s.from !== p.id && s.to !== p.id; });
+  save(); renderAll();
+  var d = $("#personDlg");
+  try{ d.close(); }catch(err){}
+  toast("Removed: " + p.name);
+}
+
+/* ---------- trip dialog ---------- */
+function openTripDlg(){
+  $("#fTripName").value = state.trip.name;
+  $("#fTripStart").value = state.trip.start;
+  $("#fTripEnd").value = state.trip.end;
+  $("#fTripNote").value = state.trip.note;
+  var d = $("#tripDlg");
+  try{ if(typeof d.showModal === "function") d.showModal(); }catch(err){}
+}
+function saveTrip(){
+  var name = $("#fTripName").value.trim();
+  var start = $("#fTripStart").value, end = $("#fTripEnd").value;
+  if(!name || !start || !end){ toast("Fill in the trip name and both dates"); return false; }
+  if(end < start){ toast("The end date is before the start date"); return false; }
+  state.trip = {name:name, start:start, end:end, note:$("#fTripNote").value.trim()};
+  save(); renderTrip(); renderStats(); toast("Trip updated");
+  return true;
+}
+var eraseArm = false;
+function eraseAll(){
+  if(!eraseArm){ eraseArm = true; toast("Tap Erase everything again to confirm"); setTimeout(function(){ eraseArm = false; }, 4000); return; }
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = seedState(); save(); renderAll(); toast("Everything erased - fresh sample trip loaded");
+}
