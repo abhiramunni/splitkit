@@ -712,3 +712,61 @@ function renderSettle(){
       });
     });
   } else {
+    $("#settledList").innerHTML = "";
+  }
+}
+function catIcon(cat){
+  var paths = {
+    "Fuel":'<path d="M6 3h8v14H6z M14 6h3l3 4v8h-3" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.6" fill="#b07a3f"/>',
+    "Stay":'<path d="M4 20V9l8-5 8 5v11M4 20h16M9 20v-6h6v6" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Food":'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M17 4c-2 0-3 2-3 4v3h3v9" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Tickets":'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M13 6v2M13 11v2M13 16v2" stroke="#b07a3f" stroke-width="2" stroke-linecap="round"/>',
+    "Tolls & parking":'<path d="M5 16l1.5-5h11L19 16M5 16v4M19 16v4M7 20h10" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="13" r="1.6" fill="#b07a3f"/><circle cx="16" cy="13" r="1.6" fill="#b07a3f"/>',
+    "Shopping":'<path d="M4 6h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8zM8 9V6a4 4 0 0 1 8 0v3" stroke="#b07a3f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Other":'<circle cx="12" cy="12" r="8" stroke="#b07a3f" stroke-width="2" fill="none"/><path d="M12 8v4M12 16v.5" stroke="#b07a3f" stroke-width="2" stroke-linecap="round"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[cat] || paths["Other"]) + '</svg>';
+}
+function renderLedger(){
+  var byDay = {};
+  state.expenses.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }).forEach(function(e){
+    (byDay[e.date] = byDay[e.date] || []).push(e);
+  });
+  var html = "";
+  Object.keys(byDay).sort().forEach(function(day){
+    var list = byDay[day];
+    var dayTotal = list.reduce(function(a,e){ return a + e.amt; }, 0);
+    html += '<div class="ledger-day">' + esc(fmtDate(day)) + ' <span>' + list.length + ' expense' + (list.length > 1 ? 's' : '') + ' &middot; ' + inr(dayTotal) + '</span></div><div class="exp-list">';
+    list.forEach(function(e){
+      var sh = expenseShares(e);
+      var each = e.split.length ? Math.round(e.amt / e.split.length) : 0;
+      var splitTxt = e.shares
+        ? "Custom shares &middot; " + e.split.map(function(id){ return esc(personName(id)) + " " + inr(sh[id] || 0); }).join(", ")
+        : "Split " + e.split.length + " ways &middot; " + inr(each) + " each";
+      html += '<div class="exp-row">' +
+        '<div class="exp-cat">' + catIcon(e.cat) + '</div>' +
+        '<div class="exp-main">' +
+          '<div class="e-title">' + esc(e.title) + ' <span class="pill gold">' + esc(e.cat) + '</span>' + (e.sample ? ' <span class="pill grey">Sample</span>' : '') + '</div>' +
+          '<div class="e-sub">Paid by ' + esc(personName(e.paidBy)) + ' &middot; ' + splitTxt + '</div>' +
+          '<div class="exp-btns"><button type="button" data-edit-exp="' + e.id + '">Edit</button><button type="button" data-del-exp="' + e.id + '">Delete</button></div>' +
+        '</div>' +
+        '<div class="exp-amt"><b>' + inr(e.amt) + '</b><span class="e-each">' + inr(each) + ' each</span></div>' +
+      '</div>';
+    });
+    html += '</div>';
+  });
+  if(!state.expenses.length) html = '<p class="muted">No expenses yet. Tap "Add an expense" to log the first one.</p>';
+  $("#ledger").innerHTML = html;
+  $all("[data-edit-exp]").forEach(function(btn){
+    btn.addEventListener("click", function(){ openExpDlg(btn.getAttribute("data-edit-exp")); });
+  });
+  $all("[data-del-exp]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-del-exp");
+      var e = state.expenses.filter(function(x){ return x.id === id; })[0];
+      state.expenses = state.expenses.filter(function(x){ return x.id !== id; });
+      save(); renderAll(); toast("Deleted: " + (e ? e.title : "expense"));
+    });
+  });
+  var catHtml = "";
+  CATS.forEach(function(c){
