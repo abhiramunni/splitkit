@@ -1080,7 +1080,7 @@ function init(){
   $("#eraseBtn").addEventListener("click", eraseAll);
   $("#tourBtn").addEventListener("click", function(){ showCoach(0); });
   $("#coachNext").addEventListener("click", function(){
-    if(coachStep < COACH.length - 1) showCoach(coachStep + 1) else hideCoach();
+    if(coachStep < COACH.length - 1) showCoach(coachStep + 1); else hideCoach();
   });
   $("#coachSkip").addEventListener("click", hideCoach);
   $("#coach").addEventListener("click", function(e){ if(e.target === this) hideCoach(); });
