@@ -770,3 +770,87 @@ function renderLedger(){
   });
   var catHtml = "";
   CATS.forEach(function(c){
+    var sum = state.expenses.filter(function(e){ return e.cat === c; }).reduce(function(a,e){ return a + e.amt; }, 0);
+    if(sum) catHtml += '<span class="pill gold">' + esc(c) + ' ' + inr(sum) + '</span>';
+  });
+  $("#catTotals").innerHTML = catHtml;
+}
+function renderGuides(){
+  $("#guideGrid").innerHTML = GUIDES.map(function(g, i){
+    return '<article class="guide" data-guide="' + i + '" tabindex="0" role="button" aria-expanded="false">' +
+      '<span class="pill gold">Guide ' + (i+1) + ' of 6</span><h3>' + esc(g.t) + '</h3><p>' + esc(g.b.split(".")[0]) + '.</p>' +
+      '<div class="g-body"><p>' + esc(g.b) + '</p></div><span class="g-more">Tap to read &darr;</span></article>';
+  }).join("");
+  $all("[data-guide]").forEach(function(card){
+    function toggle(){
+      var open = card.classList.toggle("open");
+      card.setAttribute("aria-expanded", open ? "true" : "false");
+      card.querySelector(".g-more").textContent = open ? "Tap to close" : "Tap to read more";
+    }
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } });
+  });
+}
+function renderAll(){
+  renderTrip(); renderStats(); renderPeople(); renderBalances(); renderSettle(); renderLedger(); renderGuides();
+}
+
+/* ================= actions ================= */
+function copyText(text, msg){
+  lastCopyText = text;
+  function done(){ toast(msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+function copySummary(){
+  var b = computeBalances();
+  var transfers = computeTransfers(effectiveBalances());
+  var lines = [
+    state.trip.name.toUpperCase() + " - SplitKit settlement",
+    "Total spent: " + inr(totalSpent()) + " - Fair share: " + inr(fairShare()) + " each (" + state.people.length + " people)",
+    "Dates: " + fmtDate(state.trip.start) + " to " + fmtDate(state.trip.end)
+  ];
+  state.people.forEach(function(p){
+    var net = b[p.id].net;
+    var word = net > 0 ? "is owed " + inr(net) : net < 0 ? "owes " + inr(-net) : "settled";
+    lines.push(p.name + ": paid " + inr(b[p.id].paid) + ", share " + inr(b[p.id].share) + ", " + word);
+  });
+  if(transfers.length){
+    lines.push("Settle up (" + transfers.length + " transfers):");
+    transfers.forEach(function(t){
+      lines.push(personName(t.from) + " pays " + personName(t.to) + " " + inr(t.amt));
+    });
+  } else {
+    lines.push("Everyone is settled - no one owes anyone anything.");
+  }
+  if(state.settled.length) lines.push("Already settled: " + state.settled.length + " transfer(s), " + inr(state.settled.reduce(function(a,s){ return a + s.amt; }, 0)));
+  copyText(lines.join("\n"), "Settlement summary copied");
+}
+function removeSamples(){
+  var removedPeople = state.people.filter(function(p){ return p.sample; }).map(function(p){ return p.id; });
+  var beforeExp = state.expenses.length;
+  state.expenses = state.expenses.filter(function(e){ return !e.sample; });
+  /* Any remaining expense that involves a removed person cannot be split
+     fairly any more, so it goes too; user expenses among kept people stay. */
+  state.expenses = state.expenses.filter(function(e){
+    if(removedPeople.indexOf(e.paidBy) !== -1) return false;
+    return e.split.every(function(id){ return removedPeople.indexOf(id) === -1; });
+  });
+  state.people = state.people.filter(function(p){ return !p.sample; });
+  state.settled = state.settled.filter(function(s){
+    return removedPeople.indexOf(s.from) === -1 && removedPeople.indexOf(s.to) === -1;
+  });
+  state.samples = false; save(); renderAll();
+  toast(beforeExp - state.expenses.length > 0 || removedPeople.length
+    ? "Sample trip removed - your own entries stay"
+    : "No sample entries left to remove");
+}
+
