@@ -1034,3 +1034,81 @@ function eraseAll(){
   try{ localStorage.removeItem(KEY); }catch(e){}
   state = seedState(); save(); renderAll(); toast("Everything erased - fresh sample trip loaded");
 }
+/* ================= intro + coach ================= */
+var COACH = [
+  {t:"Welcome to SplitKit", x:"Log who paid for what. SplitKit works out the fair share for everyone - no mental maths on the last night."},
+  {t:"The settle-up list does the thinking", x:"SplitKit matches the biggest debt with the biggest credit, so five people settle in four payments instead of ten. Pay by UPI, tap Mark settled, done."},
+  {t:"Custom shares for the unfair bills", x:"Not every bill splits equally. When you add an expense, untick people who are not part of it - or switch to Custom shares and type exactly what each person owes."}
+];
+var coachStep = 0;
+function showCoach(step){
+  coachStep = step;
+  $("#coachTitle").textContent = COACH[step].t;
+  $("#coachText").textContent = COACH[step].x;
+  $all(".coach-dots i").forEach(function(d, i){ d.classList.toggle("on", i === step); });
+  $("#coachNext").textContent = step === COACH.length - 1 ? "Start splitting" : "Next";
+  $("#coach").classList.add("show");
+}
+function hideCoach(){ $("#coach").classList.remove("show"); try{ localStorage.setItem("splitkit-coach", "1"); }catch(e){} }
+function hideIntro(){
+  $("#intro").classList.add("hide");
+  setTimeout(function(){ var i = $("#intro"); if(i && i.parentNode) i.parentNode.removeChild(i); }, 700);
+}
+function initIntro(){
+  var seen = null;
+  try{ seen = localStorage.getItem("splitkit-seen"); }catch(e){}
+  if(seen){
+    setTimeout(hideIntro, 900);
+  } else {
+    setTimeout(hideIntro, 3600);
+    try{ localStorage.setItem("splitkit-seen", "1"); }catch(e){}
+  }
+  $("#introSkip").addEventListener("click", hideIntro);
+  setTimeout(function(){
+    var done = null;
+    try{ done = localStorage.getItem("splitkit-coach"); }catch(e){}
+    if(!done) showCoach(0);
+  }, seen ? 1200 : 3900);
+}
+/* ================= wire up + init ================= */
+function init(){
+  var today = new Date();
+  $("#topDate").textContent = today.toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  renderAll();
+  $("#copyBtn").addEventListener("click", copySummary);
+  $("#samplesBtn").addEventListener("click", removeSamples);
+  $("#eraseBtn").addEventListener("click", eraseAll);
+  $("#tourBtn").addEventListener("click", function(){ showCoach(0); });
+  $("#coachNext").addEventListener("click", function(){
+    if(coachStep < COACH.length - 1) showCoach(coachStep + 1) else hideCoach();
+  });
+  $("#coachSkip").addEventListener("click", hideCoach);
+  $("#coach").addEventListener("click", function(e){ if(e.target === this) hideCoach(); });
+  $("#addExpBtn").addEventListener("click", function(){ openExpDlg(null); });
+  $("#modeEqual").addEventListener("click", function(){
+    expMode = "equal";
+    $("#modeEqual").classList.add("on"); $("#modeCustom").classList.remove("on");
+    $("#customShares").style.display = "none"; validateShares();
+  });
+  $("#modeCustom").addEventListener("click", function(){
+    expMode = "custom";
+    $("#modeCustom").classList.add("on"); $("#modeEqual").classList.remove("on");
+    $("#customShares").style.display = "block"; renderShareInputs(); validateShares();
+  });
+  $("#fExpAmt").addEventListener("input", function(){ renderShareInputs(); validateShares(); });
+  $("#saveExpBtn").addEventListener("click", function(e){
+    if(!saveExpense()) e.preventDefault();
+  });
+  $("#savePersonBtn").addEventListener("click", function(e){
+    if(!savePerson()) e.preventDefault();
+  });
+  $("#removePersonBtn").addEventListener("click", removePerson);
+  $("#saveTripBtn").addEventListener("click", function(e){
+    if(!saveTrip()) e.preventDefault();
+  });
+  initIntro();
+}
+init();
+</script>
+</body>
+</html>
