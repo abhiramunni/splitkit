@@ -168,3 +168,68 @@ section{margin:34px 0}
 .guide .g-body{display:none;margin-top:10px;font-size:14px;color:var(--ink)}
 .guide .g-body p{color:var(--ink);margin-bottom:8px}
 .guide.open .g-body{display:block}
+.guide .g-more{font-size:13px;font-weight:700;color:var(--terra)}
+/* band + footer */
+.band{border-radius:20px;overflow:hidden;margin:8px 0 30px;box-shadow:var(--shadow);position:relative}
+.band img{width:100%;height:220px;object-fit:cover;animation:kb 30s ease-in-out infinite alternate}
+.band p{position:absolute;left:24px;bottom:18px;color:#fff;font-family:Fraunces,serif;font-size:clamp(20px,4vw,30px);font-weight:700;text-shadow:0 2px 14px rgba(0,0,0,.5);max-width:640px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink2);font-size:13px}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+dialog{border:none;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(43,29,18,.5)}
+.dlg-body{padding:24px}
+.dlg-body h3{font-size:22px;margin-bottom:10px}
+.dlg-body label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+.dlg-body input,.dlg-body select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.dlg-body .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.split-choices{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.split-choices label{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:0}
+.split-choices input[type="checkbox"]{width:18px;height:18px;accent-color:var(--terra)}
+.mode-row{display:flex;gap:8px;margin-top:4px}
+.mode-row button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:700;font-size:14px}
+.mode-row button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.share-row{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-top:6px;font-size:14px}
+.share-row input{text-align:right}
+.valid-msg{font-size:13px;font-weight:700;margin-top:8px}
+.valid-msg.ok{color:var(--green)}
+.valid-msg.bad{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:150;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .people-strip{grid-template-columns:repeat(2,1fr)}
+  .guide-grid,.transfer-grid{grid-template-columns:1fr}
+  .hero img{height:260px}
+  .trip-card{margin:-24px 0 0}
+  .top-date{display:none}
+  .bal-row{grid-template-columns:110px 1fr 96px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="SplitKit intro">
+  <svg class="scales" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <rect x="56" y="18" width="8" height="66" rx="3" fill="#f0d9a8"/>
+    <path d="M24 26 h72" stroke="#f0d9a8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M24 28 L12 58 h24 Z" fill="#e8a33d" stroke="#faf3e7" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M96 28 L84 58 h24 Z" fill="#e8a33d" stroke="#faf3e7" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M52 84 h16" stroke="#f0d9a8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M40 92 h40" stroke="#f0d9a8" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="60" cy="14" r="5" fill="#e8a33d"/>
+  </svg>
+  <h1>SplitKit</h1>
+  <p class="tag">Who owes whom, settled in seconds.</p>
+  <div class="bar"><i></i></div>
+  <button id="introSkip" type="button">Skip intro</button>
+</div>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="coach-card">
+    <h3 id="coachTitle">Welcome to SplitKit</h3>
+    <p id="coachText">Log who paid for what. SplitKit works out the fair share for everyone — no mental maths on the last night.</p>
+    <div class="coach-dots"><i class="on"></i><i></i><i></i></div>
+    <div class="coach-actions">
