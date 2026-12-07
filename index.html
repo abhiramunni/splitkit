@@ -854,3 +854,85 @@ function removeSamples(){
     : "No sample entries left to remove");
 }
 
+/* ---------- expense dialog ---------- */
+var editingExpId = null;
+var expMode = "equal";
+function openExpDlg(id){
+  editingExpId = id;
+  expMode = "equal";
+  $("#modeEqual").classList.add("on"); $("#modeCustom").classList.remove("on");
+  $("#customShares").style.display = "none";
+  $("#expErr").textContent = ""; $("#shareMsg").textContent = "";
+  var paidSel = $("#fExpPaidBy"), catSel = $("#fExpCat");
+  paidSel.innerHTML = state.people.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join("");
+  if(!catSel.options.length) CATS.forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = c; catSel.appendChild(o); });
+  var e = id ? state.expenses.filter(function(x){ return x.id === id; })[0] : null;
+  $("#expDlgTitle").textContent = e ? "Edit expense" : "Add an expense";
+  $("#fExpTitle").value = e ? e.title : "";
+  $("#fExpAmt").value = e ? e.amt : "";
+  $("#fExpDate").value = e ? e.date : todayStr();
+  $("#fExpPaidBy").value = e ? e.paidBy : state.people[0].id;
+  $("#fExpCat").value = e ? e.cat : "Food";
+  if(e && e.shares){
+    expMode = "custom";
+    $("#modeEqual").classList.remove("on"); $("#modeCustom").classList.add("on");
+    $("#customShares").style.display = "block";
+  }
+  renderSplitChoices(e ? e.split : state.people.map(function(p){ return p.id; }), e ? e.shares : null);
+  var d = $("#expDlg");
+  try{ if(typeof d.showModal === "function") d.showModal(); }catch(err){}
+}
+function renderSplitChoices(checkedIds, shares){
+  var html = state.people.map(function(p){
+    var checked = checkedIds.indexOf(p.id) !== -1;
+    return '<label><input type="checkbox" data-split-person="' + p.id + '"' + (checked ? ' checked' : '') + '> ' + esc(p.name) + '</label>';
+  }).join("");
+  $("#splitChoices").innerHTML = html;
+  $all("[data-split-person]").forEach(function(cb){
+    cb.addEventListener("change", function(){ renderShareInputs(); validateShares(); });
+  });
+  renderShareInputs(shares);
+  validateShares();
+}
+function splitCheckedIds(){
+  return $all("[data-split-person]").filter(function(cb){ return cb.checked; }).map(function(cb){ return cb.getAttribute("data-split-person"); });
+}
+function renderShareInputs(shares){
+  if(expMode !== "custom"){ $("#shareInputs").innerHTML = ""; return; }
+  var amt = parseInt($("#fExpAmt").value, 10) || 0;
+  var ids = splitCheckedIds();
+  var per = ids.length && amt ? Math.round(amt / ids.length) : 0;
+  $("#shareInputs").innerHTML = ids.map(function(id){
+    var val = shares && id in shares ? shares[id] : per;
+    return '<div class="share-row"><span>' + esc(personName(id)) + '</span><input type="number" min="0" step="1" data-share-person="' + id + '" value="' + val + '" aria-label="Share for ' + esc(personName(id)) + '"></div>';
+  }).join("");
+  $all("[data-share-person]").forEach(function(inp){
+    inp.addEventListener("input", validateShares);
+  });
+}
+function validateShares(){
+  if(expMode !== "custom"){ $("#shareMsg").textContent = ""; return true; }
+  var amt = parseInt($("#fExpAmt").value, 10) || 0;
+  var sum = 0, ok = true;
+  $all("[data-share-person]").forEach(function(inp){
+    var v = parseInt(inp.value, 10);
+    if(isNaN(v) || v < 0){ ok = false; } else { sum += v; }
+  });
+  var msg = $("#shareMsg");
+  if(!splitCheckedIds().length){ msg.textContent = "Tick at least one person to split among."; msg.className = "valid-msg bad"; return false; }
+  if(!ok){ msg.textContent = "Shares must be whole rupees, zero or more."; msg.className = "valid-msg bad"; return false; }
+  if(sum !== amt){
+    msg.textContent = "Shares add up to " + inr(sum) + " but the bill is " + inr(amt) + " - off by " + inr(Math.abs(sum - amt)) + ".";
+    msg.className = "valid-msg bad"; return false;
+  }
+  msg.textContent = "Shares add up to " + inr(amt) + " - exactly right.";
+  msg.className = "valid-msg ok"; return true;
+}
+function saveExpense(){
+  var title = $("#fExpTitle").value.trim();
+  var amt = parseInt($("#fExpAmt").value, 10);
+  var date = $("#fExpDate").value;
+  var paidBy = $("#fExpPaidBy").value;
+  var cat = $("#fExpCat").value;
+  var split = splitCheckedIds();
+  var err = $("#expErr");
