@@ -53,3 +53,60 @@ a{color:var(--terra)}
 .coach-dots i.on{background:var(--terra)}
 .coach-actions{display:flex;gap:10px;justify-content:flex-end}
 .btn{border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:15px;background:var(--terra);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2b1d12}
+.btn.small{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:60;background:rgba(250,243,231,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:900;font-size:24px}
+.logo svg{flex:none}
+.top-in .spacer{flex:1}
+.top-date{font-size:13px;color:var(--ink2);font-weight:600}
+.icon-btn{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--ink)}
+.icon-btn:hover{border-color:var(--bronze)}
+/* ---------- hero ---------- */
+.hero{position:relative;border-radius:24px;overflow:hidden;margin:22px 0 8px;box-shadow:var(--shadow)}
+.hero img{width:100%;height:340px;object-fit:cover;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-6px,-8px)}}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,29,18,0) 30%,rgba(43,29,18,.72))}
+.hero-text{position:absolute;left:26px;right:26px;bottom:22px;color:#fff}
+.hero-text h1{font-size:clamp(30px,6vw,52px);font-weight:900;line-height:1.05;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.hero-text p{margin-top:8px;font-size:16px;color:#f6ead2;max-width:560px}
+/* trip card overlapping the hero */
+.trip-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 22px;margin:-34px 12px 0;position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.trip-main{flex:1;min-width:240px}
+.trip-main h2{font-size:26px;font-weight:900;line-height:1.2}
+.trip-meta{color:var(--ink2);font-size:14px;margin-top:4px}
+.cd{display:flex;gap:10px}
+.cd div{background:var(--paper2);border-radius:12px;padding:8px 12px;text-align:center;min-width:62px}
+.cd b{font-family:Fraunces,serif;font-size:24px;display:block;line-height:1}
+.cd span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.trip-money{display:flex;gap:18px;flex-wrap:wrap}
+.trip-money .tm b{font-family:Fraunces,serif;font-size:24px;display:block;line-height:1.1}
+.trip-money .tm span{font-size:12px;color:var(--ink2);font-weight:600}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-family:Fraunces,serif;font-size:30px;display:block;line-height:1.1}
+.stat span{font-size:13px;color:var(--ink2);font-weight:600}
+.stat .sub{font-size:12px;color:var(--ink2);margin-top:4px}
+/* ---------- sections ---------- */
+section{margin:34px 0}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:28px;font-weight:900}
+.sec-head p{color:var(--ink2);font-size:14px}
+.helper{background:#f7ecd4;border:1px dashed #d9b96a;border-radius:12px;padding:10px 14px;font-size:14px;color:#6b4d1c;margin:10px 0 16px}
+/* people strip */
+.people-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;cursor:pointer;transition:transform .2s, box-shadow .2s}
+.person:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.avatar{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:900;font-size:22px;color:#fff}
+.person h3{font-size:17px}
+.person .p-paid{font-size:12px;color:var(--ink2);margin-top:2px}
+.person .p-net{font-family:Fraunces,serif;font-size:19px;font-weight:700;margin-top:6px}
+.person .p-net.owed{color:var(--bronze)}
+.person .p-net.owes{color:var(--terra)}
+.person .p-net.even{color:var(--ink2)}
+.person .p-word{font-size:12px;font-weight:700;color:var(--ink2)}
